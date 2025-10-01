@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manajemen User</title>
+  <style>
+    body {
+      margin: 0; height: 100vh;
+      font-family: "Segoe UI", sans-serif;
+      background: url("background.jpg") no-repeat center 30% fixed;
+      background-size: cover;
+    }
+    .container {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255,255,255,0.3);
+      padding: 30px 20px;
+      border-radius: 12px;
+      width: 90%; max-width: 400px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    h2 { margin-bottom: 20px; color: #222; font-size: 18px; }
+    input, select {
+      width: 100%; max-width: 280px;
+      padding: 10px;
+      margin: 0 auto 14px auto;
+      border: 1px solid #bbb;
+      border-radius: 6px;
+      font-size: 14px;
+      display: block;
+      box-sizing: border-box;
+    }
+    button {
+      width: 100%; padding: 12px;
+      background: #0073aa;
+      border: none;
+      border-radius: 6px;
+      color: #fff;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+    button:hover { background: #005f8d; }
+    #response { margin-top: 12px; font-weight: bold; }
+    #response.success { color: green; }
+    #response.error { color: red; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>👤 Tambah User Baru</h2>
+    <form id="addUserForm">
+      <input type="text" id="username" placeholder="Username baru" required>
+      <input type="password" id="password" placeholder="Password baru" required>
+      <select id="role">
+        <option value="user">User</option>
+        <option value="admin">Admin</option>
+      </select>
+      <button type="submit">Tambah User</button>
+    </form>
+    <p id="response"></p>
+    <button onclick="window.location.href='index.html'">⬅️ Kembali</button>
+    <button onclick="logout()">🚪 Keluar</button>
+  </div>
+
+  <script>
+    const form = document.getElementById("addUserForm");
+    const responseEl = document.getElementById("response");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const username = document.getElementById("username").value;
+      const password = document.getElementById("password").value;
+      const role = document.getElementById("role").value;
+
+      try {
+        const res = await fetch("/add-user", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ username, password, role })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          responseEl.textContent = data.message;
+          responseEl.className = "success";
+          form.reset();
+        } else {
+          responseEl.textContent = data.error;
+          responseEl.className = "error";
+        }
+      } catch {
+        responseEl.textContent = "❌ Gagal menambah user";
+        responseEl.className = "error";
+      }
+    });
+
+    async function logout() {
+      localStorage.removeItem("role");
+      await fetch("/logout", { method: "POST", credentials: "include" });
+      window.location.href = "/login.html";
+    }
+
+    if (localStorage.getItem("role") !== "admin") {
+      alert("❌ Anda tidak punya akses");
+      window.location.href = "/index.html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Update Konfigurasi SMTP</title>
+  <style>
+    body {
+      margin: 0; height: 100vh;
+      font-family: "Segoe UI", sans-serif;
+      background: url("background.jpg") no-repeat center 30% fixed;
+      background-size: cover;
+    }
+    .container {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255,255,255,0.3);
+      padding: 30px 20px;
+      border-radius: 12px;
+      width: 90%; max-width: 400px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    h2 { margin-bottom: 20px; color: #222; font-size: 18px; }
+    input {
+      width: 100%; max-width: 280px;
+      padding: 12px; margin: 0 auto 16px auto;
+      border: 1px solid #bbb; border-radius: 8px;
+      display: block; box-sizing: border-box;
+    }
+    button {
+      width: 100%; padding: 12px;
+      background: #0073aa; border: none; border-radius: 8px;
+      color: #fff; font-weight: bold; cursor: pointer;
+      margin-top: 8px;
+    }
+    button:hover { background: #005f8d; }
+    #response { margin-top: 12px; font-weight: bold; }
+    #response.success { color: green; }
+    #response.error { color: red; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>⚙️ Update Konfigurasi SMTP Gmail</h2>
+    <form id="envForm">
+      <input type="email" id="SMTP_USER" placeholder="SMTP User (contoh: email@gmail.com)" required>
+      <input type="text" id="SMTP_PASS" placeholder="SMTP App Password" required>
+      <input type="email" id="FROM_EMAIL" placeholder="From Email" required>
+      <input type="email" id="TO_EMAIL" placeholder="To Email" required>
+      <button type="submit">Update</button>
+    </form>
+    <p id="response"></p>
+    <button onclick="window.location.href='index.html'">⬅️ Kembali</button>
+    <button onclick="logout()">🚪 Keluar</button>
+  </div>
+
+  <script>
+    const form = document.getElementById("envForm");
+    const responseEl = document.getElementById("response");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const data = {
+        SMTP_USER: document.getElementById("SMTP_USER").value,
+        SMTP_PASS: document.getElementById("SMTP_PASS").value,
+        FROM_EMAIL: document.getElementById("FROM_EMAIL").value,
+        TO_EMAIL: document.getElementById("TO_EMAIL").value,
+      };
+
+      try {
+        const res = await fetch("/update-env", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify(data),
+        });
+        const result = await res.json();
+        if (result.ok) {
+          responseEl.textContent = result.message;
+          responseEl.className = "success";
+        } else {
+          responseEl.textContent = result.error;
+          responseEl.className = "error";
+        }
+      } catch {
+        responseEl.textContent = "❌ Gagal update konfigurasi.";
+        responseEl.className = "error";
+      }
+    });
+
+    async function logout() {
+      localStorage.removeItem("role");
+      await fetch("/logout", { method: "POST", credentials: "include" });
+      window.location.href = "/login.html";
+    }
+
+    if (localStorage.getItem("role") !== "admin") {
+      alert("❌ Anda tidak punya akses");
+      window.location.href = "/index.html";
+    }
+  </script>
+</body>
+</html>

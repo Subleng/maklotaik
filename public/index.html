@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banding Number</title>
+  <style>
+    body {
+      margin: 0; height: 100vh;
+      font-family: "Segoe UI", sans-serif;
+      background: url("background.jpg") no-repeat center 30% fixed;
+      background-size: cover;
+    }
+    .container {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      background: rgba(255,255,255,0.3);
+      padding: 30px 20px;
+      border-radius: 12px;
+      width: 90%; max-width: 400px;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+      text-align: center;
+    }
+    h2 { margin-bottom: 20px; color: #222; font-size: 18px; }
+    input {
+      width: 100%; max-width: 280px;
+      padding: 12px; margin: 0 auto 16px auto;
+      border: 1px solid #bbb; border-radius: 8px;
+      display: block; box-sizing: border-box;
+    }
+    button {
+      width: 100%; padding: 12px;
+      background: #0073aa; border: none; border-radius: 8px;
+      color: #fff; font-weight: bold; cursor: pointer;
+      margin-top: 8px;
+    }
+    button:hover { background: #005f8d; }
+    #response { margin-top: 12px; font-weight: bold; }
+    #response.success { color: green; }
+    #response.error { color: red; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>📲 Banding Fucking Your Number</h2>
+    <form id="whatsappForm">
+      <input type="text" id="number" placeholder="contoh: 628123456789" required>
+      <button type="submit" id="submitBtn">Kirim</button>
+    </form>
+    <p id="response"></p>
+    <button id="updateBtn" onclick="window.location.href='update.html'">⚙️ Ubah SMTP</button>
+    <button id="usersBtn" onclick="window.location.href='users.html'">👥 Kelola User</button>
+    <button onclick="logout()">🚪 Keluar</button>
+  </div>
+
+  <script>
+    window.onpageshow = function(e){ if(e.persisted) window.location.reload(); };
+
+    const form = document.getElementById("whatsappForm");
+    const numberInput = document.getElementById("number");
+    const responseEl = document.getElementById("response");
+    const submitBtn = document.getElementById("submitBtn");
+
+    numberInput.addEventListener("input", () => {
+      numberInput.value = numberInput.value.replace(/\D/g, "");
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      let number = numberInput.value.trim();
+      if (!number) return;
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "⏳ Mengirim...";
+      responseEl.textContent = "";
+
+      try {
+        const res = await fetch("/send-email", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          credentials: "include",
+          body: JSON.stringify({ number })
+        });
+        const data = await res.json();
+
+        if (data.ok) {
+          responseEl.textContent = data.message;
+          responseEl.className = "success";
+          numberInput.value = "";
+        } else {
+          responseEl.textContent = data.error;
+          responseEl.className = "error";
+        }
+      } catch {
+        responseEl.textContent = "❌ Terjadi kesalahan saat mengirim";
+        responseEl.className = "error";
+      }
+
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Kirim";
+    });
+
+    async function logout() {
+      localStorage.removeItem("role");
+      await fetch("/logout", { method: "POST", credentials: "include" });
+      window.location.href = "/login.html";
+    }
+
+    const role = localStorage.getItem("role");
+    if (role !== "admin") {
+      document.getElementById("updateBtn").style.display = "none";
+      document.getElementById("usersBtn").style.display = "none";
+    }
+  </script>
+</body>
+</html>
